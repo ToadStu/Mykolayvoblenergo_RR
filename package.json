@@ -1,0 +1,12 @@
+{
+  "name": "gridlight",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Electricity schedule viewer",
+  "scripts": {
+    "start": "node server.cjs --no-open"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
