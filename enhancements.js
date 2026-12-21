@@ -8,7 +8,7 @@ Object.assign(words.ru,{
   gav:'ГАВ',sgav:'СГАВ',visible:'Показывать',
   launchHint:'Для проверки дат запустите сайт через «Запуск.cmd».',
   compact:'Компактный вид',compactHelp:'Показывать в ячейках номера очередей. Статус доступен при наведении.',
-  plannedNote:'С {time} в течение 30 минут ожидается отключение.',
+  switchingNote:'С {time} в течение 30 минут возможна подача или отключение питания.',
   importHelp:'Загрузите JSON или вставьте его ниже. Укажите 48 получасовых или 24 часовых значения для каждой очереди. Допустимые значения перечислены в инструкции.'
 });
 Object.assign(words.uk,{
@@ -20,7 +20,7 @@ Object.assign(words.uk,{
   gav:'ГАВ',sgav:'СГАВ',visible:'Показувати',
   launchHint:'Для перевірки дат запустіть сайт через «Запуск.cmd».',
   compact:'Компактний вигляд',compactHelp:'Показувати в комірках номери черг. Статус доступний при наведенні.',
-  plannedNote:'З {time} протягом 30 хвилин прогнозується відключення.',
+  switchingNote:'З {time} протягом 30 хвилин можлива подача або припинення живлення.',
   importHelp:'Завантажте JSON або вставте його нижче. Для кожної черги вкажіть 48 півгодинних або 24 годинні значення. Допустимі значення наведено в інструкції.'
 });
 const palette={
@@ -120,15 +120,15 @@ function decorate(el,actual,isCurrent,slot,active=false,queue=''){
     const visible=stateVisible(s);
     if(preferences.compact&&queue){
       el.textContent=visible?queue:'—';
-      const detail=actual==='planned'&&Number.isInteger(slot)
-        ?' · '+t('plannedNote').replace('{time}',slotTime(slot)):'';
+      const detail=actual==='switching'&&Number.isInteger(slot)
+        ?' · '+t('switchingNote').replace('{time}',slotTime(slot)):'';
       el.title=visible?queue+' · '+t(s)+detail:'';
       el.setAttribute('aria-label',visible?queue+' · '+t(s)+detail:'—');
       return;
     }
     el.replaceChildren(node('span','',visible?t(s):'—'));
-    if(visible&&actual==='planned'&&Number.isInteger(slot)){
-      el.append(node('small','intervalNote',t('plannedNote').replace('{time}',slotTime(slot))));
+    if(visible&&actual==='switching'&&Number.isInteger(slot)){
+      el.append(node('small','intervalNote',t('switchingNote').replace('{time}',slotTime(slot))));
     }
   }else if(el.classList.contains('pill')){
     el.textContent=stateVisible(s)?t(s):'—';
