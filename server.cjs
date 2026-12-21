@@ -1,0 +1,47 @@
+const http=require('node:http');
+const fs=require('node:fs');
+const path=require('node:path');
+const {spawn}=require('node:child_process');
+const official=require('./official.cjs');
+const port=Number(process.env.PORT)||8765;
+const host=process.env.RENDER?'0.0.0.0':'127.0.0.1';
+const files={
+  '/':['index.html','text/html; charset=utf-8'],
+  '/index.html':['index.html','text/html; charset=utf-8'],
+  '/enhancements.js':['enhancements.js','text/javascript; charset=utf-8'],
+  '/live.js':['live.js','text/javascript; charset=utf-8']
+};
+const server=http.createServer(async(req,res)=>{
+  const route=new URL(req.url,'http://127.0.0.1').pathname;
+  if(req.method!=='GET'){res.writeHead(405).end();return}
+  if(route==='/official-schedule'||route.startsWith('/official-address/')){
+    try{
+      const [, ,part,id]=route.split('/');
+      const result=route==='/official-schedule'
+        ?await official.schedule():await official.address(part,id);
+      res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});
+      res.end(JSON.stringify(result));
+    }catch{
+      res.writeHead(502,{'Content-Type':'application/json'}).end('{}');
+    }
+    return;
+  }
+  if(!Object.hasOwn(files,route)){res.writeHead(404).end();return}
+  const [file,type]=files[route];
+  fs.readFile(path.join(__dirname,file),(err,body)=>{
+    if(err){res.writeHead(500).end();return}
+    res.writeHead(200,{'Content-Type':type,'Cache-Control':'no-cache'}).end(body);
+  });
+});
+server.on('error',err=>{
+  console.error('Не удалось запустить Gridlight:',err.message);
+  process.exitCode=1;
+});
+server.listen(port,host,()=>{
+  const url=`http://127.0.0.1:${port}/`;
+  console.log('Gridlight:',url,'\nДля остановки закройте это окно.');
+  if(process.platform==='win32'&&!process.argv.includes('--no-open')){
+    const browser=spawn('cmd.exe',['/c','start','',url],{stdio:'ignore',windowsHide:true});
+    browser.on('error',()=>{});
+  }
+});
