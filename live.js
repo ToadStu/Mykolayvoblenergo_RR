@@ -128,17 +128,30 @@ function updateNotice(){
   $('notice').textContent=t(key)+(['ready','stale'].includes(officialLoadState)?' '+stamp:'');
   const changeEl=$('changeNotice');
   if(changeEl){
-    if(lastScheduleChange){
+    const changeDay=lastScheduleChange?kyivDay(new Date(lastScheduleChange)):null;
+    const shouldShow=!!lastScheduleChange&&changeDay===today();
+    if(shouldShow){
       let changeStamp=new Intl.DateTimeFormat(langTag,{
         timeZone:'Europe/Kyiv',hour:'2-digit',minute:'2-digit',second:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'
       }).format(new Date(lastScheduleChange));
+      clearTimeout(changeHideTimer);
       changeEl.textContent=t('officialChanged')+' '+changeStamp;
       changeEl.hidden=false;
+      requestAnimationFrame(()=>changeEl.classList.add('show'));
     }else{
-      changeEl.hidden=true;
+      changeEl.classList.remove('show');
+      clearTimeout(changeHideTimer);
+      changeHideTimer=setTimeout(()=>{changeEl.hidden=true},380);
     }
   }
 }
+function kyivDay(d){
+  const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{
+    timeZone:'Europe/Kyiv',year:'numeric',month:'2-digit',day:'2-digit'
+  }).formatToParts(d).map(x=>[x.type,x.value]));
+  return p.year+'-'+p.month+'-'+p.day;
+}
+let changeHideTimer=null;
 async function localRead(path){
   const r=await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(20000)});
   if(!r.ok)throw Error('Source unavailable');

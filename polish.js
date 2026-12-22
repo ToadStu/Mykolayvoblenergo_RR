@@ -75,6 +75,10 @@ header{z-index:40}
 .stackcard-inner{transform-origin:50% 0;transition:transform .25s ease}
 .stackcard-covered .stackcard-inner{transform:scale(.94)}
 @media(max-width:700px){.queuecards.stackdeck{--peek:32px;gap:10px}}
+#changeNotice{max-height:0;opacity:0;transform:translateY(-6px);padding:0 15px;margin-bottom:0;overflow:hidden;transition:max-height .38s ease,opacity .3s ease,transform .3s ease,padding .38s ease,margin .38s ease}
+#changeNotice.show{max-height:200px;opacity:1;transform:none;padding:11px 15px;margin-bottom:18px}
+button,input,select,textarea,a:not(.dl-btn){outline:3px solid transparent;outline-offset:2px;transition:outline-color .18s ease}
+@media(prefers-reduced-motion:reduce){#changeNotice{transition:none}}
 `;
 document.head.append(polishStyle);
 
