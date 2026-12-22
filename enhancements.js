@@ -197,10 +197,10 @@ function renderDaySummary(){
 
   const grid=node('div','daysummary-grid');
   const items=[
-    ['is-on','💡 '+t('summaryOn'),formatDuration(onHours,lang)],
-    ['is-off','⚡ '+t('summaryOff'),formatDuration(offHours,lang)],
-    ['is-possible','⚠️ '+t('summaryPossible'),formatDuration(possibleHours,lang)],
-    ['','🔄 '+t('summaryOutages'),String(outagePeriods)]
+    ['is-on',t('summaryOn'),formatDuration(onHours,lang)],
+    ['is-off',t('summaryOff'),formatDuration(offHours,lang)],
+    ['is-possible',t('summaryPossible'),formatDuration(possibleHours,lang)],
+    ['',t('summaryOutages'),String(outagePeriods)]
   ];
   items.forEach(([cls,label,val])=>{
     const item=node('div','daysummary-item'+(cls?' '+cls:''));

@@ -46,10 +46,13 @@ installStyle.textContent=`
 #installBody ol{margin:4px 0 10px;padding-left:22px}
 #installBody li{margin:4px 0}
 .dl-row{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 10px}
-.dl-btn{display:inline-block;padding:10px 18px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font-weight:600;text-decoration:none}
-.dl-btn:hover{border-color:var(--accent)}
-.dl-btn.primary{background:var(--accent);color:#241c0d;border-color:transparent}
-.dl-btn.primary:hover{filter:brightness(1.05)}
+.dl-btn{position:relative;overflow:hidden;display:inline-block;padding:10px 18px;border:1px solid var(--line);border-radius:10px;font-weight:600;text-decoration:none;color:var(--ink);background-color:var(--card);background-image:linear-gradient(var(--accent),var(--accent));background-repeat:no-repeat;background-size:0% 100%;background-position:left center;transition:color .25s ease,border-color .25s ease,background-size .35s ease}
+.dl-btn::after{content:"→";display:inline-block;margin-left:8px;opacity:0;transform:translateX(-6px);transition:opacity .25s ease,transform .25s ease}
+.dl-btn:hover{color:#241c0d;border-color:var(--accent);background-size:100% 100%}
+.dl-btn:hover::after{opacity:1;transform:translateX(0)}
+.dl-btn.primary{background-color:var(--accent);color:#241c0d;border-color:transparent;background-image:linear-gradient(rgba(36,28,13,.16),rgba(36,28,13,.16))}
+.dl-btn.primary:hover{border-color:transparent}
+@media(prefers-reduced-motion:reduce){.dl-btn,.dl-btn::after{transition:none}}
 #installBody .platform-first{border-color:var(--accent)}
 #installBody .platform-first h3::after{content:" •";color:var(--accent)}
 `;

@@ -67,8 +67,14 @@ input[type="checkbox"]:checked::after{transform:translateX(16px);background:#342
   .queue-checks{grid-template-columns:repeat(auto-fit,minmax(115px,1fr))}
 }
 @media(prefers-reduced-motion:reduce){
-  input[type="checkbox"],input[type="checkbox"]::after{transition:none}
+  input[type="checkbox"],input[type="checkbox"]::after,.stackcard-inner{transition:none}
 }
+header{z-index:40}
+.queuecards.stackdeck{display:flex;flex-direction:column;gap:12px;padding-bottom:calc(var(--n,1)*var(--peek,48px));--peek:48px}
+.stackcard{position:sticky;top:60px;z-index:min(calc(var(--i) + 1),15);padding-top:calc(var(--i)*var(--peek,48px))}
+.stackcard-inner{transform-origin:50% 0;transition:transform .25s ease}
+.stackcard-covered .stackcard-inner{transform:scale(.94)}
+@media(max-width:700px){.queuecards.stackdeck{--peek:32px;gap:10px}}
 `;
 document.head.append(polishStyle);
 
@@ -140,3 +146,29 @@ window.addEventListener('resize',()=>{
   cancelAnimationFrame(resizeMarkerFrame);
   resizeMarkerFrame=requestAnimationFrame(()=>updateScheduleMarker(false));
 });
+
+// Stacked queue cards: shrink a pane once the next card pins over it.
+function updateStackedCards(){
+  document.querySelectorAll('.stackdeck').forEach(deck=>{
+    const peek=parseFloat(getComputedStyle(deck).getPropertyValue('--peek'))||48;
+    const stickyTop=parseFloat(getComputedStyle(deck.querySelector('.stackcard')).top)||60;
+    const inners=[...deck.querySelectorAll('.stackcard-inner')];
+    inners.forEach((inner,i)=>{
+      const next=inners[i+1];
+      const covered=next?next.getBoundingClientRect().top<=stickyTop+(i+1)*peek+1:false;
+      inner.closest('.stackcard').classList.toggle('stackcard-covered',covered);
+    });
+  });
+}
+let stackedFrame=0;
+const onStackedScroll=()=>{
+  if(!stackedFrame)stackedFrame=requestAnimationFrame(()=>{stackedFrame=0;updateStackedCards()});
+};
+window.addEventListener('scroll',onStackedScroll,{passive:true});
+window.addEventListener('resize',onStackedScroll);
+const stackedRender=renderSchedule;
+renderSchedule=function(){
+  const result=stackedRender();
+  updateStackedCards();
+  return result;
+};
