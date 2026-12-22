@@ -69,10 +69,10 @@ input[type="checkbox"]:checked::after{transform:translateX(16px);background:#342
 @media(prefers-reduced-motion:reduce){
   input[type="checkbox"],input[type="checkbox"]::after,.stackcard-inner{transition:none}
 }
-button,select{transition:border-color .2s ease,background-color .2s ease,color .2s ease}
-input:not([type=checkbox]):not([type=radio]){transition:border-color .2s ease,background-color .2s ease,color .2s ease}
 #changeNotice{max-height:120px;overflow:hidden;transition:opacity .3s ease,transform .3s ease,max-height .35s ease,margin-bottom .3s ease,padding-top .3s ease,padding-bottom .3s ease}
 #changeNotice.notice-out{opacity:0;transform:translateY(-6px);max-height:0;margin-bottom:0;padding-top:0;padding-bottom:0;pointer-events:none}
+button,input,select,textarea,a:not(.dl-btn){outline:3px solid transparent;outline-offset:2px;transition:outline-color .18s ease,border-color .2s ease,background-color .2s ease,background .18s ease,color .2s ease}
+@media(prefers-reduced-motion:reduce){#changeNotice{transition:none}}
 header{z-index:40}
 .queuecards.stackdeck{display:flex;flex-direction:column;gap:12px;padding-bottom:calc(var(--n,1)*var(--peek,48px));--peek:48px}
 .stackcard{position:sticky;top:60px;z-index:min(calc(var(--i) + 1),15);padding-top:calc(var(--i)*var(--peek,48px))}
