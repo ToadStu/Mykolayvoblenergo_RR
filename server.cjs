@@ -10,6 +10,7 @@ const files={
   '/index.html':['index.html','text/html; charset=utf-8'],
   '/robots.txt':['robots.txt','text/plain; charset=utf-8'],
   '/sitemap.xml':['sitemap.xml','application/xml; charset=utf-8'],
+  '/favicon.svg':['favicon.svg','image/svg+xml'],
   '/enhancements.js':['enhancements.js','text/javascript; charset=utf-8'],
   '/live.js':['live.js','text/javascript; charset=utf-8'],
   '/polish.js':['polish.js','text/javascript; charset=utf-8']
