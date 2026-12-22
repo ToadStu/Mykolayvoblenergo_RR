@@ -42,7 +42,16 @@ async function schedule(){
       days[date][q][slot]=states[item.type]||'unknown';
     }
   }
-  return {days,alerts,activeQueues:queues.filter(q=>Number(q.enabled)===1).map(q=>q.name),updatedAt:new Date().toISOString()};
+  let lastChanged=null;
+  for(const s of schedules){
+    if(s.updated_at&&(!lastChanged||s.updated_at>lastChanged))lastChanged=s.updated_at;
+    if(s.created_at&&(!lastChanged||s.created_at>lastChanged))lastChanged=s.created_at;
+    for(const item of s.series||[]){
+      const t=item.updated_at||item.created_at;
+      if(t&&(!lastChanged||t>lastChanged))lastChanged=t;
+    }
+  }
+  return {days,alerts,activeQueues:queues.filter(q=>Number(q.enabled)===1).map(q=>q.name),updatedAt:new Date().toISOString(),lastChanged};
 }
 async function address(part,id){
   const routes={
