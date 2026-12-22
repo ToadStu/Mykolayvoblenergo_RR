@@ -1,6 +1,7 @@
 Object.assign(words.ru,{
   officialLoading:'Загружаем официальный график…',
   officialReady:'Официальный график · проверено в',
+  officialChanged:'График изменён ·',
   officialError:'Не удалось обновить официальный график.',
   officialStale:'Показаны последние полученные данные. Проверено в',
   officialFile:'Для загрузки официального графика откройте Запуск.cmd.',
@@ -13,6 +14,7 @@ Object.assign(words.ru,{
 Object.assign(words.uk,{
   officialLoading:'Завантажуємо офіційний графік…',
   officialReady:'Офіційний графік · перевірено о',
+  officialChanged:'Графік змінено ·',
   officialError:'Не вдалося оновити офіційний графік.',
   officialStale:'Показано останні отримані дані. Перевірено о',
   officialFile:'Для завантаження офіційного графіка відкрийте Запуск.cmd.',
@@ -22,7 +24,7 @@ Object.assign(words.uk,{
   resetQueues:'Скинути',hideAllQueues:'Прибрати всі',noVisible:'Усі черги приховано.',
   queueHint:'Позначте черги, які хочете бачити у графіку.',close:'Закрити',regularQueues:'Звичайні черги'
 });
-let lastOfficialCheck=null,officialLoadState='loading',scheduleLoading=false,officialAlerts=null;
+let lastOfficialCheck=null,lastScheduleChange=null,lastScheduleSignature=null,officialLoadState='loading',scheduleLoading=false,officialAlerts=null;
 const savedHiddenQueues=get('gl-hidden-queues',[]);
 let hiddenQueues=new Set(Array.isArray(savedHiddenQueues)?savedHiddenQueues:[]);
 visibleKeys=function(){return keys().filter(q=>!hiddenQueues.has(q))};
@@ -119,10 +121,23 @@ renderSchedule=function(){
 function updateNotice(){
   let key={loading:'officialLoading',ready:'officialReady',error:'officialError',
     stale:'officialStale',file:'officialFile'}[officialLoadState];
-  let stamp=lastOfficialCheck?new Intl.DateTimeFormat(lang,{
+  let langTag=lang==='ru'?'ru-RU':'uk-UA';
+  let stamp=lastOfficialCheck?new Intl.DateTimeFormat(langTag,{
     timeZone:'Europe/Kyiv',hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'
   }).format(lastOfficialCheck):'';
   $('notice').textContent=t(key)+(['ready','stale'].includes(officialLoadState)?' '+stamp:'');
+  const changeEl=$('changeNotice');
+  if(changeEl){
+    if(lastScheduleChange){
+      let changeStamp=new Intl.DateTimeFormat(langTag,{
+        timeZone:'Europe/Kyiv',hour:'2-digit',minute:'2-digit',second:'2-digit',day:'2-digit',month:'2-digit',year:'numeric'
+      }).format(new Date(lastScheduleChange));
+      changeEl.textContent=t('officialChanged')+' '+changeStamp;
+      changeEl.hidden=false;
+    }else{
+      changeEl.hidden=true;
+    }
+  }
 }
 async function localRead(path){
   const r=await fetch(path,{cache:'no-store',signal:AbortSignal.timeout(20000)});
@@ -141,6 +156,13 @@ async function loadOfficial(){
     officialDates=new Set(Object.keys(data.days));
     officialActiveQueues=new Set(result.activeQueues);
     lastOfficialCheck=new Date(result.updatedAt);
+    const currentSig=JSON.stringify({days:result.days,alerts:result.alerts,activeQueues:result.activeQueues});
+    if(lastScheduleSignature&&lastScheduleSignature!==currentSig){
+      lastScheduleChange=new Date().toISOString();
+    }else if(result.lastChanged){
+      lastScheduleChange=result.lastChanged;
+    }
+    lastScheduleSignature=currentSig;
     officialLoadState='ready';
     render();
   }catch{
