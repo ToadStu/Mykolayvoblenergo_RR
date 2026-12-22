@@ -315,11 +315,19 @@ $('addressForm').onsubmit=async e=>{
   try{
     const items=await localRead('/official-address/queue/'+encodeURIComponent(id));
     if(id!==$('house').value)return;
-    const regular=items.find(x=>Number(x.outageType?.id)===3);
-    const q=regular?.outage?.name;
-    if(!q){$('addressResult').textContent=t('notFound');return}
-    $('addressResult').textContent=t('found')+' '+q;
-    if(keys().includes(q)){revealQueue(q);selected=q;render()}
+    const byType={};
+    if(Array.isArray(items))for(const x of items){
+      const type=Number(x.outageType?.id),name=x.outage?.name;
+      if(name&&[1,2,3].includes(type))byType[type]=name;
+    }
+    const found=[];
+    if(byType[3])found.push(t('found')+' '+byType[3]);
+    if(byType[1])found.push(t('gav')+' '+byType[1]);
+    if(byType[2])found.push(t('sgav')+' '+byType[2]);
+    if(!found.length){$('addressResult').textContent=t('notFound');return}
+    $('addressResult').textContent=found.join(' · ');
+    const q=byType[3];
+    if(q&&keys().includes(q)){revealQueue(q);selected=q;render()}
   }catch{$('addressResult').textContent=t('addressError')}
 };
 $('saveAddress').onclick=()=>{
