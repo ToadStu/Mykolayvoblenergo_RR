@@ -9,7 +9,13 @@ Object.assign(words.ru,{
   launchHint:'Для проверки дат запустите сайт через «Запуск.cmd».',
   compact:'Компактный вид',compactHelp:'Показывать в ячейках номера очередей. Статус доступен при наведении.',
   switchingNote:'С {time} в течение 30 минут возможна подача или отключение питания.',
-  importHelp:'Загрузите JSON или вставьте его ниже. Укажите 48 получасовых или 24 часовых значения для каждой очереди. Допустимые значения перечислены в инструкции.'
+  importHelp:'Загрузите JSON или вставьте его ниже. Укажите 48 получасовых или 24 часовых значения для каждой очереди. Допустимые значения перечислены в инструкции.',
+  daySummary:'Сводка за день',
+  summaryOn:'Со светом',
+  summaryOff:'Без света',
+  summaryPossible:'Возможно',
+  summaryOutages:'Отключений',
+  summaryHint:'Чтобы посмотреть сводку для другой очереди, выберите её в блоке «Состояние очереди» выше.'
 });
 Object.assign(words.uk,{
   today:'Сьогодні',tomorrow:'Завтра',legendTitle:'Позначення',
@@ -21,7 +27,13 @@ Object.assign(words.uk,{
   launchHint:'Для перевірки дат запустіть сайт через «Запуск.cmd».',
   compact:'Компактний вигляд',compactHelp:'Показувати в комірках номери черг. Статус доступний при наведенні.',
   switchingNote:'З {time} протягом 30 хвилин можлива подача або припинення живлення.',
-  importHelp:'Завантажте JSON або вставте його нижче. Для кожної черги вкажіть 48 півгодинних або 24 годинні значення. Допустимі значення наведено в інструкції.'
+  importHelp:'Завантажте JSON або вставте його нижче. Для кожної черги вкажіть 48 півгодинних або 24 годинні значення. Допустимі значення наведено в інструкції.',
+  daySummary:'Зведення за день',
+  summaryOn:'Зі світлом',
+  summaryOff:'Без світла',
+  summaryPossible:'Можливо',
+  summaryOutages:'Відключень',
+  summaryHint:'Щоб переглянути зведення для іншої черги, виберіть її в блоці «Стан черги» вище.'
 });
 const palette={
   on:'#d8f2e7',off:'#f8d9d6',planned:'#f9df9b',additional:'#f3b8a9',
@@ -134,9 +146,80 @@ function decorate(el,actual,isCurrent,slot,active=false,queue=''){
     el.textContent=stateVisible(s)?t(s):'—';
   }
 }
+function formatDuration(hours,langCode){
+  const h=Math.floor(hours);
+  const m=Math.round((hours-h)*60);
+  const hUnit=langCode==='ru'?'ч':'год';
+  const mUnit=langCode==='ru'?'мин':'хв';
+  if(h>0&&m>0)return `${h} ${hUnit} ${m} ${mUnit}`;
+  if(h>0)return `${h} ${hUnit}`;
+  if(m>0)return `${m} ${mUnit}`;
+  return `0 ${hUnit}`;
+}
+function countIntervals(slots,isMatch){
+  let count=0,inside=false;
+  for(let i=0;i<slots.length;i++){
+    if(isMatch(slots[i])){
+      if(!inside){count++;inside=true}
+    }else inside=false;
+  }
+  return count;
+}
+function renderDaySummary(){
+  const summaryEl=$('daySummary');
+  if(!summaryEl)return;
+  const date=chosenDay||today(),q=selected;
+  const slots=data.days[date]?.[q];
+  if(!slots||!slots.length||!visibleKeys().length){
+    summaryEl.hidden=true;return;
+  }
+  const isOff=s=>['off','planned','additional','currentOff'].includes(s);
+  const isPossible=s=>['possible','switching'].includes(s);
+  const isOn=s=>s==='on';
+  let onCount=0,offCount=0,possibleCount=0;
+  const allSlots=[];
+  for(let i=0;i<48;i++){
+    const s=slotState(q,i,date);
+    allSlots.push(s);
+    if(isOn(s))onCount++;
+    else if(isOff(s))offCount++;
+    else if(isPossible(s))possibleCount++;
+  }
+  const onHours=onCount*0.5,offHours=offCount*0.5,possibleHours=possibleCount*0.5;
+  const outagePeriods=countIntervals(allSlots,isOff);
+  const onPct=((onCount/48)*100).toFixed(1);
+  const possPct=((possibleCount/48)*100).toFixed(1);
+  const offPct=((offCount/48)*100).toFixed(1);
+
+  summaryEl.replaceChildren();
+  const head=node('div','daysummary-head');
+  head.append(node('span','',t('daySummary')),node('span','daysummary-badge',`${t('queue')} ${q}`));
+
+  const grid=node('div','daysummary-grid');
+  const items=[
+    ['is-on','💡 '+t('summaryOn'),formatDuration(onHours,lang)],
+    ['is-off','⚡ '+t('summaryOff'),formatDuration(offHours,lang)],
+    ['is-possible','⚠️ '+t('summaryPossible'),formatDuration(possibleHours,lang)],
+    ['','🔄 '+t('summaryOutages'),String(outagePeriods)]
+  ];
+  items.forEach(([cls,label,val])=>{
+    const item=node('div','daysummary-item'+(cls?' '+cls:''));
+    item.append(node('div','daysummary-label',label),node('strong','',val));
+    grid.append(item);
+  });
+
+  const bar=node('div','daysummary-bar');
+  bar.title=`${t('summaryOn')}: ${formatDuration(onHours,lang)} (${onPct}%) · ${t('summaryPossible')}: ${formatDuration(possibleHours,lang)} (${possPct}%) · ${t('summaryOff')}: ${formatDuration(offHours,lang)} (${offPct}%)`;
+  if(onCount>0){const seg=node('div','daysummary-bar-on');seg.style.width=onPct+'%';bar.append(seg)}
+  if(possibleCount>0){const seg=node('div','daysummary-bar-possible');seg.style.width=possPct+'%';bar.append(seg)}
+  if(offCount>0){const seg=node('div','daysummary-bar-off');seg.style.width=offPct+'%';bar.append(seg)}
+
+  summaryEl.append(head,grid,bar,node('div','daysummary-hint',t('summaryHint')));
+  summaryEl.hidden=false;
+}
 const basicSchedule=renderSchedule;
 renderSchedule=function(){
-  drawDays();basicSchedule();
+  drawDays();basicSchedule();renderDaySummary();
   const current=currentSlot(),isToday=chosenDay===today();
   if(keys().length&&!visibleKeys().length){
     const box=$('scheduleContent');box.replaceChildren(node('p','',t('noVisible')));

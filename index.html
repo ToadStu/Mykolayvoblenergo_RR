@@ -14,6 +14,14 @@
 <meta property="og:url" content="https://light-mykolaiv.onrender.com/">
 <meta name="application-name" content="Gridlight">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Gridlight">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3f5f8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#101722">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Gridlight","url":"https://light-mykolaiv.onrender.com/","description":"График отключений электроэнергии в Николаеве и области с поиском по адресу и очереди.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","inLanguage":["ru","uk"]}</script>
 <style>
 :root{color-scheme:light;--bg:#f3f5f8;--card:#fff;--ink:#182536;--muted:#627186;--line:#dfe5ed;--accent:#e9ad32;--soft:#fff3d5;--on:#d8f2e7;--onink:#176448;--off:#f8d9d6;--offink:#953c35;--unknown:#e8edf4;--shadow:0 8px 26px #23354d0b}
@@ -96,20 +104,41 @@ html{scroll-padding-top:76px}
   padding:5px 9px;font-size:12px;opacity:0;pointer-events:none;
 }
 #dayButtons button:hover::after,#dayButtons button:focus-visible::after{opacity:1}
+.daysummary{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--card)}
+.daysummary-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:13px;font-weight:700;color:var(--ink)}
+.daysummary-badge{font-size:11px;font-weight:600;color:var(--muted);background:var(--unknown);border-radius:6px;padding:3px 8px}
+.daysummary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.daysummary-item{border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--bg);min-width:0}
+.daysummary-label{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.daysummary-item strong{display:block;font-size:16px;font-weight:800;letter-spacing:-0.4px;margin-top:3px;color:var(--ink);font-variant-numeric:tabular-nums}
+.daysummary-item.is-on strong{color:var(--onink)}
+.daysummary-item.is-off strong{color:var(--offink)}
+.daysummary-item.is-possible strong{color:#b45309}
+[data-theme=dark] .daysummary-item.is-possible strong{color:var(--accent)}
+.daysummary-bar{display:flex;height:8px;border-radius:999px;overflow:hidden;background:var(--unknown);margin-top:12px;border:1px solid var(--line)}
+.daysummary-bar-on{background:#10b981;transition:width .25s ease}
+.daysummary-bar-possible{background:#f59e0b;transition:width .25s ease}
+.daysummary-bar-off{background:#ef4444;transition:width .25s ease}
+.daysummary-hint{margin-top:8px;font-size:12px;color:var(--muted)}
+@media(max-width:700px){
+  .daysummary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .daysummary-item strong{font-size:15px}
+}
 </style>
 </head>
 <body>
-<header><div class="top"><div class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none"><rect x="3.25" y="3.25" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="13.75" y="3.25" width="7" height="7" rx="1.5" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.7"/><rect x="3.25" y="13.75" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="13.75" y="13.75" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/></svg></span> Gridlight</div><div class="actions"><button id="lang" title="Язык">УКР</button><button id="theme" title="Тема">◐</button></div></div></header>
+<header><div class="top"><div class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none"><rect x="3.25" y="3.25" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="13.75" y="3.25" width="7" height="7" rx="1.5" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.7"/><rect x="3.25" y="13.75" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="13.75" y="13.75" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/></svg></span> Gridlight</div><div class="actions"><button id="installApp" title="Установить приложение" aria-label="Установить приложение">+</button><button id="lang" title="Язык">УКР</button><button id="theme" title="Тема">◐</button></div></div></header>
 <main>
 <section class="hero"><div><div class="region" data-t="region"></div><h1 data-t="title"></h1></div><div class="clock"><div class="small" data-t="kyiv"></div><strong id="clock">--:--:--</strong><div class="small" id="dateLabel"></div></div></section>
 <div class="notice" id="notice"></div>
 <div class="notice" id="changeNotice" hidden></div>
 <section class="card"><h2 data-t="address"></h2><form id="addressForm"><div class="gridform"><label><span data-t="district"></span><select id="district"></select></label><label><span data-t="city"></span><select id="city"></select></label><label><span data-t="street"></span><select id="street"></select></label><label><span data-t="house"></span><select id="house"></select></label></div><div class="row searchbar"><button class="primary" type="submit" data-t="find"></button><button type="button" id="saveAddress" data-t="save"></button><button type="button" id="loadAddress" data-t="load"></button></div></form><div id="addressResult" class="small" role="status"></div></section>
 <section class="card"><div class="sectionhead"><h2 data-t="status"></h2><select id="queue" aria-label="Очередь"></select></div><div id="statusContent"></div><div id="timeline" class="timeline"></div></section>
-<section class="card"><div class="sectionhead"><h2 data-t="schedule"></h2><div class="tabs" id="dayButtons"></div><input type="hidden" id="day"></div><div class="tabs" id="views"><button data-view="table" data-t="table"></button><button data-view="cards" data-t="cards"></button></div><div id="scheduleContent" style="margin-top:14px"></div><div class="sectionhead" style="margin-top:14px;margin-bottom:0"><h3 data-t="legendTitle"></h3><button id="legendSettings" data-t="legendSettings"></button></div><div class="legend" id="legend"></div></section>
+<section class="card"><div class="sectionhead"><h2 data-t="schedule"></h2><div class="tabs" id="dayButtons"></div><input type="hidden" id="day"></div><div class="tabs" id="views"><button data-view="table" data-t="table"></button><button data-view="cards" data-t="cards"></button></div><div id="daySummary" class="daysummary" hidden></div><div id="scheduleContent" style="margin-top:14px"></div><div class="sectionhead" style="margin-top:14px;margin-bottom:0"><h3 data-t="legendTitle"></h3><button id="legendSettings" data-t="legendSettings"></button></div><div class="legend" id="legend"></div></section>
 <div class="footer"><a href="https://off.energy.mk.ua/" target="_blank" rel="noopener noreferrer" data-t="official"></a></div>
 </main>
 <dialog id="legendDialog"><div class="sectionhead"><h2 data-t="legendSettings"></h2><button id="legendClose" aria-label="Close">×</button></div><p data-t="legendHelp"></p><div id="legendControls"></div><button id="legendReset" style="margin-top:12px" data-t="legendReset"></button></dialog>
+<dialog id="installDialog"><div class="sectionhead"><h2 id="installTitle"></h2><button id="installClose" aria-label="Close">×</button></div><div id="installBody"></div></dialog>
 <script>
 const words={ru:{region:'Николаевская область',title:'График электроснабжения',subtitle:'Очереди, адреса и расписание в одном месте.',kyiv:'Время Киева',address:'Проверить адрес',addressHelp:'Найдите свою очередь в загруженном списке адресов.',district:'Участок',city:'Населённый пункт',street:'Улица',house:'Дом',find:'Найти очередь',save:'Сохранить адрес',load:'Мой адрес',live:'Сейчас',status:'Состояние очереди',scheduleLabel:'Расписание',schedule:'Почасовой график',day:'Дата',table:'Таблица',cards:'По очередям',data:'Данные графика',dataHelp:'Импортируйте расписание и список адресов в формате JSON.',manage:'Управление данными',footer:'Gridlight · Независимый интерфейс',official:'Официальный сайт ↗',importHelp:'Загрузите JSON или вставьте его ниже. Для каждого дня и очереди укажите 24 значения: on, off или unknown.',import:'Загрузить',export:'Экспорт',demo:'Вернуть пример',example:'Пример формата',on:'Есть свет',off:'Отключение',unknown:'Нет данных',demoNotice:'Демонстрационный график. Для реальных отключений загрузите актуальные данные или откройте официальный сайт.',customNotice:'Используются импортированные данные. Их актуальность зависит от источника.',notFound:'Адрес не найден в загруженном списке.',found:'Найдена очередь',saved:'Адрес сохранён.',noSaved:'Сохранённого адреса нет.',ok:'Данные загружены.',bad:'Неверный формат JSON или значений.',next:'Следующая смена',end:'До конца суток нет смены',current:'Текущий час',queue:'Очередь',noDay:'На эту дату данных нет.',time:'Время',hours:'ч',min:'мин'},uk:{region:'Миколаївська область',title:'Графік електропостачання',subtitle:'Черги, адреси та розклад в одному місці.',kyiv:'Час Києва',address:'Перевірити адресу',addressHelp:'Знайдіть свою чергу в завантаженому списку адрес.',district:'Дільниця',city:'Населений пункт',street:'Вулиця',house:'Будинок',find:'Знайти чергу',save:'Зберегти адресу',load:'Моя адреса',live:'Зараз',status:'Стан черги',scheduleLabel:'Розклад',schedule:'Погодинний графік',day:'Дата',table:'Таблиця',cards:'За чергами',data:'Дані графіка',dataHelp:'Імпортуйте розклад і список адрес у форматі JSON.',manage:'Керування даними',footer:'Gridlight · Незалежний інтерфейс',official:'Офіційний сайт ↗',importHelp:'Завантажте JSON або вставте його нижче. Для кожного дня та черги вкажіть 24 значення: on, off або unknown.',import:'Завантажити',export:'Експорт',demo:'Повернути приклад',example:'Приклад формату',on:'Є світло',off:'Відключення',unknown:'Немає даних',demoNotice:'Демонстраційний графік. Для реальних відключень завантажте актуальні дані або відкрийте офіційний сайт.',customNotice:'Використано імпортовані дані. Актуальність залежить від джерела.',notFound:'Адресу не знайдено у списку.',found:'Знайдено чергу',saved:'Адресу збережено.',noSaved:'Збереженої адреси немає.',ok:'Дані завантажено.',bad:'Неправильний формат JSON або значень.',next:'Наступна зміна',end:'До кінця доби немає зміни',current:'Поточна година',queue:'Черга',noDay:'На цю дату даних немає.',time:'Час',hours:'год',min:'хв'}};
 const $=id=>document.getElementById(id);const get=(k,f)=>{try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}};const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
@@ -137,6 +166,10 @@ $('day').value=today();$('legend').replaceChildren();function legend(){let l=$('
 <script src="enhancements.js"></script>
 <script src="live.js"></script>
 <script src="polish.js"></script>
+<script src="install.js"></script>
+<script>
+if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('/sw.js'))}
+</script>
 </body></html>
 
 
