@@ -17,11 +17,11 @@ Object.assign(words.ru,{
   copyLink:'Скопировать ссылку',
   copied:'Ссылка скопирована',
   installNow:'Установить',
-  dlTitle:'Скачать файлы',
-  dlWin:'Windows — Gridlight Setup (.exe)',
-  dlAndroid:'Android — Gridlight (.apk)',
-  dlIos:'iPhone/iPad — только через Safari (см. инструкцию выше)',
-  dlNote:'Прямая ссылка на GitHub Releases. APK подписан отладочным ключом — при установке Android может попросить разрешить «установку из неизвестных источников».',
+  dlTitle:'Скачать приложение',
+  dlWin:'Скачать для ПК (.exe)',
+  dlAndroid:'Скачать APK',
+  dlIos:'Для iPhone/iPad — установка через Safari по инструкции выше.',
+  dlNote:'Файлы на GitHub Releases. APK подписан отладочным ключом — Android может попросить разрешить «установку из неизвестных источников».',
   localNote:'Сейчас сайт открыт локально через «Запуск.cmd». Чтобы поставить приложение на телефон, скопируйте ссылку выше и откройте её на телефоне.'
 });
 Object.assign(words.uk,{
@@ -42,11 +42,11 @@ Object.assign(words.uk,{
   copyLink:'Скопіювати посилання',
   copied:'Посилання скопійовано',
   installNow:'Встановити',
-  dlTitle:'Завантажити файли',
-  dlWin:'Windows — Gridlight Setup (.exe)',
-  dlAndroid:'Android — Gridlight (.apk)',
-  dlIos:'iPhone/iPad — лише через Safari (див. інструкцію вище)',
-  dlNote:'Пряме посилання на GitHub Releases. APK підписано відлагоджувальним ключем — під час встановлення Android може попросити дозвіл «встановлення з невідомих джерел».',
+  dlTitle:'Завантажити застосунок',
+  dlWin:'Завантажити для ПК (.exe)',
+  dlAndroid:'Завантажити APK',
+  dlIos:'Для iPhone/iPad — встановлення через Safari за інструкцією вище.',
+  dlNote:'Файли на GitHub Releases. APK підписано відлагоджувальним ключем — Android може попросити дозвіл «встановлення з невідомих джерел».',
   localNote:'Зараз сайт відкрито локально через «Запуск.cmd». Щоб установити застосунок на телефон, скопіюйте посилання вище й відкрийте його на телефоні.'
 });
 
@@ -57,6 +57,11 @@ installStyle.textContent=`
 #installBody li{margin:4px 0}
 #installBody .install-link{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
 #installBody .install-link code{background:var(--unknown);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;word-break:break-all;flex:1;min-width:180px}
+.dl-row{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 10px}
+.dl-btn{display:inline-block;padding:10px 18px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font-weight:600;text-decoration:none}
+.dl-btn:hover{border-color:var(--accent)}
+.dl-btn.primary{background:var(--accent);color:#241c0d;border-color:transparent}
+.dl-btn.primary:hover{filter:brightness(1.05)}
 #installBody .platform-first{border-color:var(--accent)}
 #installBody .platform-first h3::after{content:" •";color:var(--accent)}
 `;
@@ -100,18 +105,18 @@ function renderDialog(){
 
   const dlH=document.createElement('h3');dlH.textContent=t('dlTitle');body.append(dlH);
   const dlBase='https://github.com/ToadStu/gridlight-apps/releases/latest/download/';
-  const dlList=document.createElement('ul');dlList.style.margin='4px 0 10px';dlList.style.paddingLeft='22px';
-  for(const [href,label] of [
-    [dlBase+'Gridlight-Setup.exe',t('dlWin')],
-    [dlBase+'Gridlight.apk',t('dlAndroid')],
-    [null,t('dlIos')]
+  const dlRow=document.createElement('div');dlRow.className='dl-row';
+  for(const [href,label,primary] of [
+    [dlBase+'Gridlight-Setup.exe',t('dlWin'),true],
+    [dlBase+'Gridlight.apk',t('dlAndroid'),false]
   ]){
-    const li=document.createElement('li');li.style.margin='4px 0';
-    if(href){const a=document.createElement('a');a.href=href;a.textContent=label;a.target='_blank';a.rel='noopener noreferrer';li.append(a)}
-    else li.textContent=label;
-    dlList.append(li);
+    const a=document.createElement('a');
+    a.href=href;a.textContent=label;a.target='_blank';a.rel='noopener noreferrer';
+    a.className='dl-btn'+(primary?' primary':'');
+    dlRow.append(a);
   }
-  body.append(dlList);
+  body.append(dlRow);
+  const dlIos=document.createElement('p');dlIos.className='small';dlIos.textContent=t('dlIos');body.append(dlIos);
   const dlNote=document.createElement('p');dlNote.className='small';dlNote.textContent=t('dlNote');body.append(dlNote);
 
   const ph=document.createElement('h3');ph.textContent=t('phoneH');body.append(ph);
