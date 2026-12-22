@@ -17,6 +17,11 @@ Object.assign(words.ru,{
   copyLink:'Скопировать ссылку',
   copied:'Ссылка скопирована',
   installNow:'Установить',
+  dlTitle:'Скачать файлы',
+  dlWin:'Windows — Gridlight Setup (.exe)',
+  dlAndroid:'Android — Gridlight (.apk)',
+  dlIos:'iPhone/iPad — только через Safari (см. инструкцию выше)',
+  dlNote:'Прямая ссылка на GitHub Releases. APK подписан отладочным ключом — при установке Android может попросить разрешить «установку из неизвестных источников».',
   localNote:'Сейчас сайт открыт локально через «Запуск.cmd». Чтобы поставить приложение на телефон, скопируйте ссылку выше и откройте её на телефоне.'
 });
 Object.assign(words.uk,{
@@ -37,6 +42,11 @@ Object.assign(words.uk,{
   copyLink:'Скопіювати посилання',
   copied:'Посилання скопійовано',
   installNow:'Встановити',
+  dlTitle:'Завантажити файли',
+  dlWin:'Windows — Gridlight Setup (.exe)',
+  dlAndroid:'Android — Gridlight (.apk)',
+  dlIos:'iPhone/iPad — лише через Safari (див. інструкцію вище)',
+  dlNote:'Пряме посилання на GitHub Releases. APK підписано відлагоджувальним ключем — під час встановлення Android може попросити дозвіл «встановлення з невідомих джерел».',
   localNote:'Зараз сайт відкрито локально через «Запуск.cmd». Щоб установити застосунок на телефон, скопіюйте посилання вище й відкрийте його на телефоні.'
 });
 
@@ -87,6 +97,22 @@ function renderDialog(){
     if(key===first)wrap.classList.add('platform-first');
     body.append(wrap);
   }
+
+  const dlH=document.createElement('h3');dlH.textContent=t('dlTitle');body.append(dlH);
+  const dlBase='https://github.com/ToadStu/gridlight-apps/releases/latest/download/';
+  const dlList=document.createElement('ul');dlList.style.margin='4px 0 10px';dlList.style.paddingLeft='22px';
+  for(const [href,label] of [
+    [dlBase+'Gridlight-Setup.exe',t('dlWin')],
+    [dlBase+'Gridlight.apk',t('dlAndroid')],
+    [null,t('dlIos')]
+  ]){
+    const li=document.createElement('li');li.style.margin='4px 0';
+    if(href){const a=document.createElement('a');a.href=href;a.textContent=label;a.target='_blank';a.rel='noopener noreferrer';li.append(a)}
+    else li.textContent=label;
+    dlList.append(li);
+  }
+  body.append(dlList);
+  const dlNote=document.createElement('p');dlNote.className='small';dlNote.textContent=t('dlNote');body.append(dlNote);
 
   const ph=document.createElement('h3');ph.textContent=t('phoneH');body.append(ph);
   const hint=document.createElement('p');hint.className='small';hint.textContent=t('phoneHint');body.append(hint);
