@@ -1,4 +1,4 @@
-const CACHE = 'gridlight-v2';
+const CACHE = 'gridlight-v3';
 const SHELL = [
   '/',
   '/index.html',
@@ -6,6 +6,7 @@ const SHELL = [
   '/live.js',
   '/polish.js',
   '/install.js',
+  '/winter.js',
   '/favicon.svg',
   '/manifest.webmanifest',
   '/icons/icon-192.png',

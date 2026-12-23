@@ -20,7 +20,8 @@ const files={
   '/enhancements.js':['enhancements.js','text/javascript; charset=utf-8'],
   '/live.js':['live.js','text/javascript; charset=utf-8'],
   '/polish.js':['polish.js','text/javascript; charset=utf-8'],
-  '/install.js':['install.js','text/javascript; charset=utf-8']
+  '/install.js':['install.js','text/javascript; charset=utf-8'],
+  '/winter.js':['winter.js','text/javascript; charset=utf-8']
 };
 const server=http.createServer(async(req,res)=>{
   const route=new URL(req.url,'http://127.0.0.1').pathname;

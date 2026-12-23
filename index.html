@@ -127,7 +127,7 @@ html{scroll-padding-top:76px}
 </style>
 </head>
 <body>
-<header><div class="top"><div class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none"><rect x="3.25" y="3.25" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="13.75" y="3.25" width="7" height="7" rx="1.5" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.7"/><rect x="3.25" y="13.75" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="13.75" y="13.75" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/></svg></span> Gridlight</div><div class="actions"><button id="installApp" title="Установить приложение" aria-label="Установить приложение">+</button><button id="lang" title="Язык">УКР</button><button id="theme" title="Тема">◐</button></div></div></header>
+<header><div class="top"><div class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none"><rect x="3.25" y="3.25" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="13.75" y="3.25" width="7" height="7" rx="1.5" fill="var(--accent)" stroke="var(--accent)" stroke-width="1.7"/><rect x="3.25" y="13.75" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/><rect x="13.75" y="13.75" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.7"/></svg></span> Gridlight</div><div class="actions"><button id="installApp" title="Установить приложение" aria-label="Установить приложение"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg></button><button id="lang" title="Язык">УКР</button><button id="winterBtn" title="Зимняя тема" aria-label="Зимняя тема" aria-pressed="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93 4.93 19.07"/><path d="m12 2 2.2 2.2M12 2 9.8 4.2M12 22l2.2-2.2M12 22 9.8 19.8M2 12l2.2-2.2M2 12l2.2 2.2M22 12l-2.2-2.2M22 12l-2.2 2.2"/></svg></button><button id="theme" title="Тема">◐</button></div></div></header>
 <main>
 <section class="hero"><div><div class="region" data-t="region"></div><h1 data-t="title"></h1></div><div class="clock"><div class="small" data-t="kyiv"></div><strong id="clock">--:--:--</strong><div class="small" id="dateLabel"></div></div></section>
 <div class="notice" id="notice"></div>
@@ -167,6 +167,7 @@ $('day').value=today();$('legend').replaceChildren();function legend(){let l=$('
 <script src="live.js"></script>
 <script src="polish.js"></script>
 <script src="install.js"></script>
+<script src="winter.js"></script>
 <script>
 if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('/sw.js'))}
 </script>
