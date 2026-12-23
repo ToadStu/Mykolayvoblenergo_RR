@@ -1,4 +1,4 @@
-// Winter theme: snowfall canvas, snow bits on cards, cool palette.
+// Winter theme: snowfall canvas, snow drifts on card sides, cool palette.
 Object.assign(words.ru,{winter:'Зимняя тема'});
 Object.assign(words.uk,{winter:'Зимова тема'});
 
@@ -9,20 +9,24 @@ html.winter[data-theme=dark]{--bg:#0c141f;--card:#131e2e;--line:#26344c;--unknow
 #winterSnow{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:55;display:none}
 html.winter #winterSnow{display:block}
 html.winter .card{position:relative}
-html.winter .snowbit{
-  position:absolute;top:0;z-index:7;pointer-events:auto;opacity:0;
-  background:radial-gradient(circle at 35% 30%,var(--snowbit-hi,#fff) 0%,var(--snowbit,#dceaff) 68%,transparent 100%);
-  border-radius:52% 48% 55% 45%/48% 55% 45% 52%;
-  box-shadow:0 1px 3px rgba(90,130,190,.22);
-  transition:opacity .5s ease;
-  -webkit-tap-highlight-color:transparent;
+html.winter .card::before,html.winter .card::after{
+  content:"";position:absolute;top:-2px;bottom:-2px;width:20px;z-index:6;pointer-events:none;
+  background-image:
+    radial-gradient(8px 8px at 80% 50%,var(--snow,#dceaff) 96%,transparent),
+    radial-gradient(11px 11px at 64% 20%,var(--snow,#dceaff) 96%,transparent),
+    radial-gradient(9px 9px at 90% 76%,var(--snow,#dceaff) 96%,transparent),
+    radial-gradient(7px 7px at 58% 58%,var(--snow,#dceaff) 96%,transparent),
+    linear-gradient(to right,var(--snow,#dceaff) 0 42%,transparent 42%);
+  background-size:100% 26px,100% 36px,100% 30px,100% 40px,100% 26px;
+  background-repeat:repeat;
 }
-html:not(.winter) .snowbit{display:none}
-html.winter[data-theme=light] .snowbit{--snowbit:#d3e2fa;--snowbit-hi:#ffffff}
-html.winter[data-theme=dark] .snowbit{--snowbit:#eef5ff;--snowbit-hi:#ffffff}
+html.winter .card::before{left:-2px}
+html.winter .card::after{right:-2px;transform:scaleX(-1)}
+html.winter[data-theme=light] .card::before,html.winter[data-theme=light] .card::after{--snow:#d3e2fa}
+html.winter[data-theme=dark] .card::before,html.winter[data-theme=dark] .card::after{--snow:#f2f8ff}
+@media(max-width:700px){html.winter .card::before,html.winter .card::after{width:15px}}
 #winterBtn.winter-on{background:var(--soft);border-color:var(--accent);color:#8a6d1f}
 html.winter [data-theme=dark] #winterBtn.winter-on{color:var(--accent)}
-@media(prefers-reduced-motion:reduce){html.winter .snowbit{transition:none}}
 `;
 document.head.append(winterStyle);
 
@@ -69,78 +73,6 @@ function snowStart(){
 }
 function snowStop(){cancelAnimationFrame(raf);raf=0;ctx.clearRect(0,0,innerWidth,innerHeight)}
 
-// ---- Snow bits on cards ----
-function snowCapFor(card){
-  return Math.max(4,Math.min(12,Math.round((card.clientWidth||600)/85)));
-}
-function flakeClip(){
-  const spikes=5+Math.floor(Math.random()*3),pts=[];
-  for(let i=0;i<spikes*2;i++){
-    const a=Math.PI*i/spikes-Math.PI/2;
-    const r=i%2===0?45+Math.random()*5:15+Math.random()*12;
-    pts.push((50+r*Math.cos(a)).toFixed(1)+'% '+(50+r*Math.sin(a)).toFixed(1)+'%');
-  }
-  return 'polygon('+pts.join(',')+')';
-}
-function blobRadius(){
-  const r=()=>Math.floor(25+Math.random()*55);
-  return `${r()}% ${r()}% ${r()}% ${r()}% / ${r()}% ${r()}% ${r()}% ${r()}%`;
-}
-function spawnBit(card){
-  if(!winter||!card.isConnected)return;
-  const max=card._snowMax??snowCapFor(card);
-  if(card.querySelectorAll('.snowbit').length>=max)return;
-  const el=document.createElement('i');
-  el.className='snowbit';
-  const s=13+Math.random()*17;
-  el.style.left=(4+Math.random()*92)+'%';
-  el.style.top=(-3+Math.random()*11)+'px';
-  el.style.width=el.style.height=s+'px';
-  el.style.marginLeft=(-s/2)+'px';
-  if(Math.random()<0.45)el.style.clipPath=flakeClip();
-  else el.style.borderRadius=blobRadius();
-  card.append(el);
-  requestAnimationFrame(()=>{el.style.opacity='1'});
-  el.addEventListener('pointerenter',()=>dropBit(el));
-  el.addEventListener('pointerdown',()=>dropBit(el));
-}
-function dropBit(el){
-  if(el._falling||!el.isConnected)return;
-  el._falling=true;
-  const card=el.parentElement;
-  const dx=Math.random()*36-18,dy=24+Math.random()*42,rot=Math.random()*60-30;
-  const anim=el.animate([
-    {transform:'translate(0,0) rotate(0deg)',opacity:1},
-    {transform:`translate(${dx}px,${dy}px) rotate(${rot}deg)`,opacity:0}
-  ],{duration:520+Math.random()*380,easing:'cubic-bezier(.3,.6,.4,1)'});
-  anim.onfinish=()=>{el.remove();scheduleBit(card)};
-}
-function scheduleBit(card){
-  if(!winter)return;
-  const delay=2800+Math.random()*4500;
-  setTimeout(()=>{
-    if(!winter||!card.isConnected)return;
-    spawnBit(card);
-  },delay);
-}
-function fillCard(card){
-  if(card._snowFilled)return;
-  card._snowFilled=true;
-  card._snowMax=snowCapFor(card);
-  for(let i=0;i<card._snowMax;i++){
-    setTimeout(()=>spawnBit(card),i*70+Math.random()*140);
-  }
-}
-function ensureSnow(root){
-  if(root.nodeType!==1)return;
-  if(root.matches?.('.card'))fillCard(root);
-  root.querySelectorAll?.('.card').forEach(fillCard);
-}
-new MutationObserver(muts=>{
-  if(!winter)return;
-  for(const m of muts)for(const n of m.addedNodes)ensureSnow(n);
-}).observe(document.body,{childList:true,subtree:true});
-
 // ---- Toggle ----
 let winter=get('gl-winter',true);
 function applyWinter(){
@@ -148,12 +80,7 @@ function applyWinter(){
   $('winterBtn').classList.toggle('winter-on',winter);
   $('winterBtn').setAttribute('aria-pressed',String(winter));
   $('winterBtn').title=t('winter');
-  if(winter){
-    resizeSnow();snowStart();ensureSnow(document.body);
-  }else{
-    snowStop();
-    document.querySelectorAll('.snowbit').forEach(b=>b.remove());
-  }
+  if(winter){resizeSnow();snowStart()}else snowStop();
 }
 $('winterBtn').onclick=()=>{winter=!winter;put('gl-winter',winter);applyWinter()};
 window.addEventListener('resize',()=>{if(winter)resizeSnow()});
