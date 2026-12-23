@@ -1,4 +1,4 @@
-// Winter theme: snowfall canvas, snow caps on cards, cool palette.
+// Winter theme: snowfall canvas, snow bits on cards, cool palette.
 Object.assign(words.ru,{winter:'Зимняя тема'});
 Object.assign(words.uk,{winter:'Зимова тема'});
 
@@ -9,27 +9,24 @@ html.winter[data-theme=dark]{--bg:#0c141f;--card:#131e2e;--line:#26344c;--unknow
 #winterSnow{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:55;display:none}
 html.winter #winterSnow{display:block}
 html.winter .card{position:relative}
-html.winter .card::before{
-  content:"";position:absolute;top:0;left:0;right:0;height:16px;z-index:6;pointer-events:none;
-  background-image:
-    radial-gradient(12px 12px at 20px -4px,var(--snow,#dceaff) 96%,transparent),
-    radial-gradient(15px 15px at 82px -6px,var(--snow,#dceaff) 96%,transparent),
-    radial-gradient(10px 10px at 158px -4px,var(--snow,#dceaff) 96%,transparent),
-    radial-gradient(17px 17px at 262px -8px,var(--snow,#dceaff) 96%,transparent),
-    radial-gradient(12px 12px at 384px -5px,var(--snow,#dceaff) 96%,transparent),
-    linear-gradient(to bottom,var(--snow,#dceaff),transparent);
-  background-repeat:repeat-x;background-size:420px 100%;
-  transition:transform .7s ease,opacity .7s ease;
+html.winter .snowbit{
+  position:absolute;top:0;z-index:7;pointer-events:auto;opacity:0;
+  background:radial-gradient(circle at 35% 30%,var(--snowbit-hi,#fff) 0%,var(--snowbit,#dceaff) 68%,transparent 100%);
+  border-radius:52% 48% 55% 45%/48% 55% 45% 52%;
+  box-shadow:0 1px 3px rgba(90,130,190,.22);
+  transition:opacity .5s ease;
+  -webkit-tap-highlight-color:transparent;
 }
-html.winter[data-theme=light] .card::before{--snow:#d3e2fa}
-html.winter[data-theme=dark] .card::before{--snow:#f2f8ff}
-html.winter .card.snow-off::before{transform:translateY(52px);opacity:0}
+html:not(.winter) .snowbit{display:none}
+html.winter[data-theme=light] .snowbit{--snowbit:#d3e2fa;--snowbit-hi:#ffffff}
+html.winter[data-theme=dark] .snowbit{--snowbit:#eef5ff;--snowbit-hi:#ffffff}
 #winterBtn.winter-on{background:var(--soft);border-color:var(--accent);color:#8a6d1f}
 html.winter [data-theme=dark] #winterBtn.winter-on{color:var(--accent)}
-@media(prefers-reduced-motion:reduce){html.winter .card::before{transition:none}}
+@media(prefers-reduced-motion:reduce){html.winter .snowbit{transition:none}}
 `;
 document.head.append(winterStyle);
 
+// ---- Snowfall canvas ----
 const canvas=document.createElement('canvas');
 canvas.id='winterSnow';
 document.body.append(canvas);
@@ -56,7 +53,7 @@ function snowFrame(now){
   ctx.clearRect(0,0,w,h);
   for(const f of flakes){
     f.y+=f.s*dt*0.06;
-    f.x+=Math.sin(now*0.001+f.phase)*0.35;
+    f.x+=Math.sin(now*0.001+f.phase)*0.35+Math.cos(now*0.0007+f.phase*2)*0.15;
     if(f.y>h+4){f.y=-4;f.x=Math.random()*w}
     if(f.x<-4)f.x=w+4;else if(f.x>w+4)f.x=-4;
     ctx.beginPath();
@@ -72,27 +69,79 @@ function snowStart(){
 }
 function snowStop(){cancelAnimationFrame(raf);raf=0;ctx.clearRect(0,0,innerWidth,innerHeight)}
 
+// ---- Snow bits on cards ----
+function snowCapFor(card){
+  return Math.max(4,Math.min(14,Math.round((card.clientWidth||600)/70)));
+}
+function spawnBit(card){
+  if(!winter||!card.isConnected)return;
+  const max=card._snowMax??snowCapFor(card);
+  if(card.querySelectorAll('.snowbit').length>=max)return;
+  const el=document.createElement('i');
+  el.className='snowbit';
+  const s=7+Math.random()*11;
+  el.style.left=(4+Math.random()*92)+'%';
+  el.style.top=(-2+Math.random()*10)+'px';
+  el.style.width=el.style.height=s+'px';
+  el.style.marginLeft=(-s/2)+'px';
+  card.append(el);
+  requestAnimationFrame(()=>{el.style.opacity='1'});
+  el.addEventListener('pointerenter',()=>dropBit(el));
+  el.addEventListener('pointerdown',()=>dropBit(el));
+}
+function dropBit(el){
+  if(el._falling||!el.isConnected)return;
+  el._falling=true;
+  const card=el.parentElement;
+  const dx=Math.random()*36-18,dy=24+Math.random()*42,rot=Math.random()*60-30;
+  const anim=el.animate([
+    {transform:'translate(0,0) rotate(0deg)',opacity:1},
+    {transform:`translate(${dx}px,${dy}px) rotate(${rot}deg)`,opacity:0}
+  ],{duration:520+Math.random()*380,easing:'cubic-bezier(.3,.6,.4,1)'});
+  anim.onfinish=()=>{el.remove();scheduleBit(card)};
+}
+function scheduleBit(card){
+  if(!winter)return;
+  const delay=2800+Math.random()*4500;
+  setTimeout(()=>{
+    if(!winter||!card.isConnected)return;
+    spawnBit(card);
+  },delay);
+}
+function fillCard(card){
+  if(card._snowFilled)return;
+  card._snowFilled=true;
+  card._snowMax=snowCapFor(card);
+  for(let i=0;i<card._snowMax;i++){
+    setTimeout(()=>spawnBit(card),i*70+Math.random()*140);
+  }
+}
+function ensureSnow(root){
+  if(root.nodeType!==1)return;
+  if(root.matches?.('.card'))fillCard(root);
+  root.querySelectorAll?.('.card').forEach(fillCard);
+}
+new MutationObserver(muts=>{
+  if(!winter)return;
+  for(const m of muts)for(const n of m.addedNodes)ensureSnow(n);
+}).observe(document.body,{childList:true,subtree:true});
+
+// ---- Toggle ----
 let winter=get('gl-winter',true);
 function applyWinter(){
   document.documentElement.classList.toggle('winter',winter);
   $('winterBtn').classList.toggle('winter-on',winter);
   $('winterBtn').setAttribute('aria-pressed',String(winter));
   $('winterBtn').title=t('winter');
-  if(winter){resizeSnow();snowStart()}else snowStop();
+  if(winter){
+    resizeSnow();snowStart();ensureSnow(document.body);
+  }else{
+    snowStop();
+    document.querySelectorAll('.snowbit').forEach(b=>b.remove());
+  }
 }
 $('winterBtn').onclick=()=>{winter=!winter;put('gl-winter',winter);applyWinter()};
 window.addEventListener('resize',()=>{if(winter)resizeSnow()});
 document.addEventListener('visibilitychange',()=>{winter?(document.hidden?snowStop():snowStart()):snowStop()});
-
-// Brushing snow off a card: it slides down and fades, returns after a few seconds.
-document.addEventListener('click',e=>{
-  if(!winter)return;
-  if(e.target.closest('button,a,input,select,textarea,label,[role=button]'))return;
-  const card=e.target.closest('.card');
-  if(!card)return;
-  card.classList.add('snow-off');
-  clearTimeout(card._snowTimer);
-  card._snowTimer=setTimeout(()=>card.classList.remove('snow-off'),4200);
-});
 
 applyWinter();
