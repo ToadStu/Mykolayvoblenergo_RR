@@ -71,7 +71,20 @@ function snowStop(){cancelAnimationFrame(raf);raf=0;ctx.clearRect(0,0,innerWidth
 
 // ---- Snow bits on cards ----
 function snowCapFor(card){
-  return Math.max(4,Math.min(14,Math.round((card.clientWidth||600)/70)));
+  return Math.max(4,Math.min(12,Math.round((card.clientWidth||600)/85)));
+}
+function flakeClip(){
+  const spikes=5+Math.floor(Math.random()*3),pts=[];
+  for(let i=0;i<spikes*2;i++){
+    const a=Math.PI*i/spikes-Math.PI/2;
+    const r=i%2===0?45+Math.random()*5:15+Math.random()*12;
+    pts.push((50+r*Math.cos(a)).toFixed(1)+'% '+(50+r*Math.sin(a)).toFixed(1)+'%');
+  }
+  return 'polygon('+pts.join(',')+')';
+}
+function blobRadius(){
+  const r=()=>Math.floor(25+Math.random()*55);
+  return `${r()}% ${r()}% ${r()}% ${r()}% / ${r()}% ${r()}% ${r()}% ${r()}%`;
 }
 function spawnBit(card){
   if(!winter||!card.isConnected)return;
@@ -79,11 +92,13 @@ function spawnBit(card){
   if(card.querySelectorAll('.snowbit').length>=max)return;
   const el=document.createElement('i');
   el.className='snowbit';
-  const s=7+Math.random()*11;
+  const s=13+Math.random()*17;
   el.style.left=(4+Math.random()*92)+'%';
-  el.style.top=(-2+Math.random()*10)+'px';
+  el.style.top=(-3+Math.random()*11)+'px';
   el.style.width=el.style.height=s+'px';
   el.style.marginLeft=(-s/2)+'px';
+  if(Math.random()<0.45)el.style.clipPath=flakeClip();
+  else el.style.borderRadius=blobRadius();
   card.append(el);
   requestAnimationFrame(()=>{el.style.opacity='1'});
   el.addEventListener('pointerenter',()=>dropBit(el));
