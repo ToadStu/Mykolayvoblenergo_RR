@@ -76,8 +76,8 @@ Object.assign(words.uk, {
 (function initScrollWobble() {
   const style = document.createElement('style');
   style.textContent = `
-    .wobble-pref{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);cursor:pointer;margin-right:auto}
-    .wobble-pref input{margin:0}
+    .wobble-pref{display:inline-flex;flex-direction:row;align-items:center;gap:8px;font-size:12px;color:var(--muted);cursor:pointer;margin-right:auto;white-space:nowrap}
+    .wobble-pref input[type="checkbox"]{margin:0;width:38px!important;min-width:38px!important;height:22px!important;flex:0 0 38px!important}
     .wobble-active main > section,
     .wobble-active main > .notice,
     .wobble-active .hero h1{
@@ -181,10 +181,19 @@ Object.assign(words.uk, {
     rafId = requestAnimationFrame(step);
   }
 
+  function deadzone(val, threshold) {
+    const abs = Math.abs(val);
+    if (abs <= threshold) return 0;
+    return Math.sign(val) * (abs - threshold);
+  }
+
   function kick(dx, dy) {
     if (!enabled || reduced) return;
-    velX = clamp(velX + dx * 0.08, -18, 18);
-    velY = clamp(velY + dy * 0.05, -24, 24);
+    const ex = deadzone(dx, 20);
+    const ey = deadzone(dy, 38);
+    if (ex === 0 && ey === 0) return;
+    velX = clamp(velX + ex * 0.09, -18, 18);
+    velY = clamp(velY + ey * 0.06, -24, 24);
     if (!rafId) rafId = requestAnimationFrame(step);
   }
 
