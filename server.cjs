@@ -3,6 +3,8 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {spawn}=require('node:child_process');
 const official=require('./official.cjs');
+const {createPushManager}=require('./push.cjs');
+const push=createPushManager(()=>official.schedule());
 const port=Number(process.env.PORT)||8765;
 const host=process.env.RENDER?'0.0.0.0':'127.0.0.1';
 const files={
@@ -21,11 +23,39 @@ const files={
   '/live.js':['live.js','text/javascript; charset=utf-8'],
   '/polish.js':['polish.js','text/javascript; charset=utf-8'],
   '/install.js':['install.js','text/javascript; charset=utf-8'],
-  '/winter.js':['winter.js','text/javascript; charset=utf-8']
+  '/winter.js':['winter.js','text/javascript; charset=utf-8'],
+  '/push.js':['push.js','text/javascript; charset=utf-8']
 };
+function readJson(req){
+  return new Promise((resolve,reject)=>{
+    let data='';
+    req.on('data',chunk=>{
+      data+=chunk;
+      if(data.length>16384){reject(Error('Body too large'));req.destroy()}
+    });
+    req.on('end',()=>{try{resolve(JSON.parse(data||'{}'))}catch(e){reject(e)}});
+    req.on('error',reject);
+  });
+}
 const server=http.createServer(async(req,res)=>{
   const route=new URL(req.url,'http://127.0.0.1').pathname;
+  if(req.method==='POST'&&(route==='/push/subscribe'||route==='/push/unsubscribe')){
+    try{
+      const body=await readJson(req);
+      const out=route==='/push/subscribe'?push.subscribe(body):push.unsubscribe(body);
+      res.writeHead(out.ok?200:400,{'Content-Type':'application/json','Cache-Control':'no-store'});
+      res.end(JSON.stringify(out));
+    }catch{
+      res.writeHead(400,{'Content-Type':'application/json'}).end('{"ok":false}');
+    }
+    return;
+  }
   if(req.method!=='GET'){res.writeHead(405).end();return}
+  if(route==='/push/public-key'){
+    res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});
+    res.end(JSON.stringify({publicKey:push.getPublicKey()}));
+    return;
+  }
   if(route==='/official-schedule'||route.startsWith('/official-address/')){
     try{
       const [, ,part,id]=route.split('/');
@@ -50,6 +80,7 @@ server.on('error',err=>{
   process.exitCode=1;
 });
 server.listen(port,host,()=>{
+  push.start();
   const url=`http://127.0.0.1:${port}/`;
   console.log('Gridlight:',url,'\nДля остановки закройте это окно.');
   if(process.platform==='win32'&&!process.argv.includes('--no-open')){

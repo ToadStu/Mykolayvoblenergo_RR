@@ -181,10 +181,27 @@ async function loadOfficial(){
       lastScheduleChange=result.lastChanged;
     }
     lastScheduleSignature=currentSig;
+    put('gl-cached-schedule',result);
     officialLoadState='ready';
     render();
   }catch{
-    officialLoadState=lastOfficialCheck?'stale':'error';
+    if(!lastOfficialCheck){
+      const cached=get('gl-cached-schedule',null);
+      if(cached&&cached.days&&typeof cached.days==='object'&&Array.isArray(cached.activeQueues)){
+        data={days:cached.days,addresses:[]};
+        officialAlerts=cached.alerts;
+        officialDates=new Set(Object.keys(data.days));
+        officialActiveQueues=new Set(cached.activeQueues);
+        lastOfficialCheck=cached.updatedAt?new Date(cached.updatedAt):null;
+        if(cached.lastChanged)lastScheduleChange=cached.lastChanged;
+        officialLoadState='stale';
+        render();
+      }else{
+        officialLoadState='error';
+      }
+    }else{
+      officialLoadState='stale';
+    }
   }finally{
     scheduleLoading=false;updateNotice();
   }
