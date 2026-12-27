@@ -80,7 +80,15 @@ Object.assign(words.uk, {
     .wobble-pref input[type="checkbox"]{margin:0;width:38px!important;min-width:38px!important;height:22px!important;flex:0 0 38px!important}
     .wobble-active main > section,
     .wobble-active main > .notice,
-    .wobble-active .hero h1{
+    .wobble-active main h1,
+    .wobble-active main h2,
+    .wobble-active main h3,
+    .wobble-active .stat,
+    .wobble-active .daysummary-item,
+    .wobble-active .legend .pill,
+    .wobble-active .searchbar button,
+    .wobble-active #dayButtons button,
+    .wobble-active #views button{
       will-change:transform;
     }
   `;
@@ -127,15 +135,23 @@ Object.assign(words.uk, {
   let activeScrollTarget = null;
   let lastTargetX = 0;
 
-  function wobbleTargets() {
-    return document.querySelectorAll('main > section, main > .notice, .hero h1');
+  const OUTER_SEL = 'main > section, main > .notice';
+  const INNER_SEL = 'main h1, main h2, main h3, .clock, .gridform > label, .searchbar button, #queue, .stat, #timeline, #dayButtons button, #views button, .daysummary, .daysummary-item, .legend .pill, .official-alerts .pill, .queuecards .card';
+
+  function allWobbleTargets() {
+    return {
+      outer: document.querySelectorAll(OUTER_SEL),
+      inner: document.querySelectorAll(INNER_SEL)
+    };
   }
 
   function resetTransforms() {
     cancelAnimationFrame(rafId);
     rafId = 0;
     velY = velX = curRot = curShiftY = curShiftX = 0;
-    wobbleTargets().forEach(el => { el.style.transform = ''; });
+    const { outer, inner } = allWobbleTargets();
+    outer.forEach(el => { el.style.transform = ''; });
+    inner.forEach(el => { el.style.transform = ''; });
   }
 
   function clamp(v, min, max) {
@@ -161,15 +177,30 @@ Object.assign(words.uk, {
       Math.abs(curShiftY) < 0.08 &&
       Math.abs(curShiftX) < 0.08;
 
-    const targets = wobbleTargets();
-    targets.forEach((el, i) => {
+    const { outer, inner } = allWobbleTargets();
+    outer.forEach((el, i) => {
       if (settled) {
         el.style.transform = '';
       } else {
-        const mult = el.tagName === 'H1' ? 1.35 : (i % 2 === 0 ? 1 : -0.75);
+        const mult = i % 2 === 0 ? 0.9 : -0.7;
         const r = (curRot * mult).toFixed(2);
-        const x = (curShiftX * (el.tagName === 'H1' ? 1.2 : 1)).toFixed(2);
-        const y = (curShiftY * (el.tagName === 'H1' ? 1.2 : 1)).toFixed(2);
+        const x = (curShiftX * 0.85).toFixed(2);
+        const y = (curShiftY * 0.85).toFixed(2);
+        el.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${r}deg)`;
+      }
+    });
+    inner.forEach((el, i) => {
+      if (settled) {
+        el.style.transform = '';
+      } else {
+        const sign = i % 2 === 0 ? 1 : -1;
+        const wave = 0.75 + (i % 3) * 0.35;
+        const isHeading = el.tagName === 'H1' || el.tagName === 'H2' || el.tagName === 'H3';
+        const rScale = (isHeading ? 1.15 : 1.05) * sign * wave;
+        const shiftScale = (isHeading ? 0.95 : 0.75) * wave;
+        const r = (curRot * rScale).toFixed(2);
+        const x = (curShiftX * shiftScale * (i % 3 === 0 ? -1 : 1)).toFixed(2);
+        const y = (curShiftY * shiftScale).toFixed(2);
         el.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${r}deg)`;
       }
     });

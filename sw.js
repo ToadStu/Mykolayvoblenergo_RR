@@ -1,4 +1,4 @@
-const CACHE = 'gridlight-v6';
+const CACHE = 'gridlight-v7';
 const SHELL = [
   '/',
   '/index.html',
