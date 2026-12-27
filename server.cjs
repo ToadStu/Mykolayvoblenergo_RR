@@ -24,7 +24,8 @@ const files={
   '/polish.js':['polish.js','text/javascript; charset=utf-8'],
   '/install.js':['install.js','text/javascript; charset=utf-8'],
   '/winter.js':['winter.js','text/javascript; charset=utf-8'],
-  '/push.js':['push.js','text/javascript; charset=utf-8']
+  '/push.js':['push.js','text/javascript; charset=utf-8'],
+  '/extras.js':['extras.js','text/javascript; charset=utf-8']
 };
 function readJson(req){
   return new Promise((resolve,reject)=>{
